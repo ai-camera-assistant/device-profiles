@@ -25,8 +25,8 @@
 
 ## 相关
 
-- 旗舰实现：[z8z88x/fuji-ai-assistant](https://github.com/z8z88x/fuji-ai-assistant)（Fujifilm X-T5 · Android）
-- 导航：[z8z88x/awesome-ai-camera](https://github.com/z8z88x/awesome-ai-camera)
+- 旗舰实现：[z8z88x/fuji-ai-assistant](https://github.com/ai-camera-assistant/fuji-ai-assistant)（Fujifilm X-T5 · Android）
+- 导航：[z8z88x/awesome-ai-camera](https://github.com/ai-camera-assistant/awesome-ai-camera)
 
 ## 许可
 
