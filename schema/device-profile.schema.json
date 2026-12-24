@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Camera Device Profile",
+  "description": "一台相机的协议适配表：传输方式、属性码、步进操作、EXIF 标签、注意事项。每个机型一份 JSON，放在 profiles/<brand>-<model>.json。",
+  "type": "object",
+  "required": ["schema", "brand", "model", "verified", "transports"],
+  "properties": {
+    "schema": { "type": "string", "const": "device-profile/v1" },
+    "brand": { "type": "string", "examples": ["Fujifilm"] },
+    "model": { "type": "string", "examples": ["X-T5"] },
+    "firmware": { "type": "string", "examples": ["4.31"] },
+    "verified": {
+      "type": "object",
+      "properties": {
+        "by": { "type": "string" },
+        "date": { "type": "string" },
+        "level": { "type": "string", "enum": ["hardware", "partial", "untested"] }
+      }
+    },
+    "transports": {
+      "type": "object",
+      "properties": {
+        "ble": {
+          "type": "object",
+          "properties": {
+            "pairing_required": { "type": "boolean" },
+            "pairing_menu": { "type": "string" },
+            "services": { "type": "object", "additionalProperties": { "type": "string" } },
+            "notes": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "wifi_ptpip": {
+          "type": "object",
+          "properties": {
+            "ports": { "type": "object", "properties": { "ptp": { "type": "integer" }, "event": { "type": "integer" }, "video": { "type": "integer" } } },
+            "security": { "type": "string" },
+            "camera_ip": { "type": "string" },
+            "hotspot_ssid_pattern": { "type": "string" },
+            "notes": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "usb_ptp": {
+          "type": "object",
+          "properties": {
+            "connection_mode": { "type": "string" },
+            "notes": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "properties": {
+      "type": "array",
+      "description": "可读/可写的 PTP 属性",
+      "items": {
+        "type": "object",
+        "required": ["code", "name"],
+        "properties": {
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "type": { "type": "string" },
+          "unit": { "type": "string" },
+          "range": {},
+          "writable": { "type": "boolean" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "step_ops": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "op": { "type": "string" },
+          "target": { "type": "string" },
+          "param_up": { "type": "string" },
+          "param_down": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "exif_makernote": {
+      "type": "array",
+      "description": "从原片 EXIF 读画质设置的标签（如 Fuji MakerNote）",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tag": { "type": "string" },
+          "name": { "type": "string" },
+          "decode": { "type": "string" }
+        }
+      }
+    },
+    "pitfalls": { "type": "array", "items": { "type": "string" } }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "schema": "device-profile/v1",
+  "brand": "Fujifilm",
+  "model": "X-T5",
+  "firmware": "4.31",
+  "verified": { "by": "z8z88x + Hermes Agent", "date": "2026-12-24", "level": "hardware" },
+  "transports": {
+    "ble": {
+      "pairing_required": true,
+      "pairing_menu": "MENU → 网络/USB 设置 → 蓝牙/智能手机设置 → 配对注册",
+      "services": {
+        "pair": "f557d96b-8284-4667-8793-b971c1deca2a (SEC/IDEN 0x…; 触发/通知)",
+        "notx": "4e941240-d01d-46b9-a5ea-67636806830b",
+        "ssid_char": "bf6dc9cf-3606-4ec9-a4c8-d77576e93ea4",
+        "password_char": "e809256a-915c-4967-92e8-53b7d4cad213"
+      },
+      "notes": [
+        "IDEN 写什么名字，PTP/IP init 的客户端名就必须是什么（否则相机 ACK 后不回 68 字节 ack，4s 后 RST）",
+        "SEC 读回后第 4 字节改 0x20 再写；读不到时回退 0e af 02 20",
+        "触发：SHUT 01 00 → SHUT 00 00 → sleep 1s → TRIG 04 00 (live) / 03 00 (gallery) → 等 IND1 通知 01",
+        "SSID/密码可从 GATT 特征读（通知或 read）"
+      ]
+    },
+    "wifi_ptpip": {
+      "ports": { "ptp": 55740, "event": 55741, "video": 55742 },
+      "security": "WPA2-PSK",
+      "camera_ip": "192.168.0.1",
+      "hotspot_ssid_pattern": "FUJIFILM-X-T5-XXXX",
+      "notes": [
+        "一个会话只能一种模式（live 04 00 / gallery 03 00），切换要断开重连（30–60s）",
+        "遥控初始化：OpenSession → 1015 d212 → 1015 df24 → 1016 df00=6 → 1016 df01=22 → 读 df2a 写回 → 902b → 101c [0,0] → 连 55741/55742",
+        "拍照握手：C004 → C001 → 0x9022 → 400D",
+        "实时帧：18 字节头 + JPEG 640×480 ~22KB 25–30fps"
+      ]
+    },
+    "usb_ptp": {
+      "connection_mode": "USB RAW CONV./BACKUP RESTORE（USB 侧，尚未在本项目实现）",
+      "notes": ["整机设置文件为 PTP object handle 0（FUJIFILMX-BACKUP），C1–C7 槽位可用属性码写（见 fujikit / fujifilm-ptp-reference）"]
+    }
+  },
+  "properties": [
+    { "code": "5007", "name": "Aperture", "unit": "value/100", "writable": true, "range": "f/2.8–f/22 (lens dependent)", "notes": "400=f/4.0 560=f/5.6" },
+    { "code": "5010", "name": "ExposureCompensation", "unit": "value/1000 EV", "writable": true, "notes": "只在 A/S/P 模式存在；M 档直写不生效" },
+    { "code": "d240", "name": "ShutterSpeed", "writable": true, "notes": "M 档才有；快门盘在 A 时没有" },
+    { "code": "d001", "name": "FilmSimulation", "writable": true, "notes": "1=Provia, 20=Reala Ace…" },
+    { "code": "5005", "name": "WhiteBalance", "writable": true, "notes": "2=Auto, 4=Daylight…" },
+    { "code": "d02a", "name": "ISO", "writable": true, "notes": "0x80000c80 等为 Auto 变体" },
+    { "code": "500e", "name": "ExposureProgram", "writable": false, "notes": "1=M 3=A 4=S；**不实时刷新**，拨盘改 A 后要按一次快门才更新" },
+    { "code": "d242", "name": "BatteryLevel", "writable": false },
+    { "code": "500a", "name": "FocusMode", "writable": false, "notes": "32769=AF-S" }
+  ],
+  "step_ops": [
+    { "op": "902C", "target": "d240", "param_up": "1", "param_down": "0", "notes": "快门步进；仅 M 档（500e=1）有效" },
+    { "op": "902D", "target": "5007", "param_up": "1", "param_down": "0", "notes": "光圈步进" },
+    { "op": "902E", "target": "5010", "param_up": "1", "param_down": "0", "notes": "曝光补偿步进；仅 500e=3 (A) 有效" }
+  ],
+  "exif_makernote": [
+    { "tag": "0x1401", "name": "FilmMode" },
+    { "tag": "0x1047", "name": "GrainEffectRoughness", "decode": "0=Off 16=弱/小 32=弱 48=强/小 64=强" },
+    { "tag": "0x104c", "name": "GrainEffectSize", "decode": "0=Off 16=Small 32=Large" },
+    { "tag": "0x1048", "name": "ColorChromeEffect", "decode": "0=Off 32=Weak 64=Strong" },
+    { "tag": "0x104e", "name": "ColorChromeFXBlue", "decode": "0=Off 32=Weak 64=Strong" },
+    { "tag": "0x1041", "name": "HighlightTone", "decode": "-val/16" },
+    { "tag": "0x1040", "name": "ShadowTone", "decode": "-val/16" },
+    { "tag": "0x1003", "name": "Saturation", "decode": "val/128" },
+    { "tag": "0x100e", "name": "NoiseReduction", "decode": "0x000=0 0x100=+2 0x180=+1 0x200=-2 0x280=-1 …" },
+    { "tag": "0x100f", "name": "Clarity", "decode": "val/1000" },
+    { "tag": "0x1400", "name": "DynamicRange", "decode": "1=Standard 3=Wide" },
+    { "tag": "0x1402", "name": "DynamicRangeSetting", "decode": "0=Auto 0x100=100% 0x200=230% 0x201=400%" },
+    { "tag": "0x1045", "name": "LensModulationOptimizer", "decode": "0=Off 1=On" },
+    { "tag": "0x1050", "name": "ShutterType", "decode": "0=Mechanical 1=Electronic 2=Electronic(long) 3=EFCS" },
+    { "tag": "0x1422", "name": "ImageStabilization", "decode": "count=3 int16 @offset: [type, state, 0]" },
+    { "tag": "0x1002", "name": "WhiteBalance" },
+    { "tag": "0x100a", "name": "WhiteBalanceFineTune", "decode": "count=2 int32 @offset; R/B = val/20" },
+    { "tag": "0x1443", "name": "DRangePriority", "decode": "0=Auto 1=Fixed (0x1444/0x1445)" }
+  ],
+  "pitfalls": [
+    "WiFi 遥控会话下画质类属性读回 0 字节/写无效，只能从原片 EXIF 读",
+    "500e 不实时刷新：拨盘改 A 后按一次快门",
+    "快门盘在 A 档时 d240 不存在，plan 里 shutter 要留 null，用 exposure_comp 调亮度",
+    "连上热点后相机屏幕黑屏是正常现象",
+    "没开镜头盖 → PTP 超时 → 相机卡住不广播 BLE → 关机重启"
+  ]
+}
